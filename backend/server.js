@@ -5,6 +5,9 @@ import pool from "./database/db.js";
 import authRoutes from "./routes/authRoutes.js";
 import skillRoutes from "./routes/skillRoutes.js";
 import matchRoutes from "./routes/matchRoutes.js";
+import sessionRoutes from "./routes/sessionRoutes.js";
+import reviewRoutes from "./routes/reviewRoutes.js";
+import learningRoutes from "./routes/learningRoutes.js";
 
 dotenv.config();
 
@@ -19,6 +22,10 @@ app.use("/api/auth", authRoutes);
 app.use("/api/skills", skillRoutes);
 
 app.use("/api/matches", matchRoutes);
+
+app.use("/api/sessions", sessionRoutes);
+app.use("/api/reviews", reviewRoutes);
+app.use("/api/learning-goals", learningRoutes);
 
 app.get("/api/test", (req, res) => {
     res.status(200).json({
