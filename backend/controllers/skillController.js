@@ -83,9 +83,25 @@ export const offerSkill = async (req, res) => {
             });
         }
 
+        // Check if user already offers this skill
+        const existingSkill = await pool.query(
+            `SELECT id
+             FROM user_skills
+             WHERE user_id = $1
+             AND skill_id = $2`,
+            [userId, skill_id]
+        );
+
+        if (existingSkill.rows.length > 0) {
+            return res.status(409).json({
+                message: "You already offer this skill."
+            });
+        }
+
         // Add skill to user's offered skills
         const result = await pool.query(
-            `INSERT INTO user_skills (user_id, skill_id, proficiency)
+            `INSERT INTO user_skills
+             (user_id, skill_id, proficiency)
              VALUES ($1, $2, $3)
              RETURNING *`,
             [userId, skill_id, proficiency]
@@ -97,19 +113,13 @@ export const offerSkill = async (req, res) => {
         });
 
     } catch (error) {
-        console.error(error);
-
-        if (error.code === "23505") {
-            return res.status(409).json({
-                message: "You already offer this skill"
-            });
-        }
+        console.error("offerSkill error:", error);
 
         res.status(500).json({
             message: "Server error"
         });
     }
-};
+};  
 export const requestSkill = async (req, res) => {
     try {
         const userId = req.user.id;
@@ -133,9 +143,25 @@ export const requestSkill = async (req, res) => {
             });
         }
 
+        // Check if user already requested this skill
+        const existingRequest = await pool.query(
+            `SELECT id
+             FROM skill_requests
+             WHERE user_id = $1
+             AND skill_id = $2`,
+            [userId, skill_id]
+        );
+
+        if (existingRequest.rows.length > 0) {
+            return res.status(409).json({
+                message: "You already requested this skill."
+            });
+        }
+
         // Create skill request
         const result = await pool.query(
-            `INSERT INTO skill_requests (user_id, skill_id, description)
+            `INSERT INTO skill_requests
+             (user_id, skill_id, description)
              VALUES ($1, $2, $3)
              RETURNING *`,
             [userId, skill_id, description || null]
@@ -147,7 +173,7 @@ export const requestSkill = async (req, res) => {
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("requestSkill error:", error);
 
         res.status(500).json({
             message: "Server error"
